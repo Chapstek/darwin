@@ -45,7 +45,7 @@
         header h1 { font-size: 1.8em; margin-bottom: 5px; word-wrap: break-word; }
         header p { font-size: 1em; opacity: 0.9; word-wrap: break-word; }
         nav { background: #004182; padding: 8px 0; text-align: center; position: relative; }
-        .nav-links { display: flex; justify-comntent: center; flex-wrap: wrap; }
+        .nav-links { display: flex; justify-content: center; flex-wrap: wrap; align-items: center; }
         nav a { color: white; margin: 0 8px; text-decoration: none; font-weight: bold; transition: color 0.3s ease; font-size: 0.85em; }
         nav a:hover { color: #dc3545; }
         .hamburger { display: none; font-size: 1.5em; color: white; background: none; border: none; cursor: pointer; padding: 8px 15px; }
@@ -77,8 +77,25 @@
         .pagination a:hover { color: #dc3545; }
         a { color: #0A66C2; text-decoration: none; transition: color 0.3s ease; }
         a:hover { color: #dc3545; }
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2000; justify-content: center; align-items: center; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: white; padding: 25px; border-radius: 12px; width: 90%; max-width: 400px; box-shadow: 0 10px 40px rgba(0,0,0,0.3); position: relative; }
+        .modal h3 { color: #0A66C2; margin-bottom: 15px; }
+        .modal .close-btn { position: absolute; top: 12px; right: 15px; background: none; border: none; font-size: 1.5em; cursor: pointer; color: #666; }
+        .modal input { width: 100%; padding: 10px; margin-bottom: 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.95em; }
+        .modal button[type="submit"] { width: 100%; background: #0A66C2; color: white; border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        .modal button[type="submit"]:hover { background: #004182; }
+        .modal .switch-link { text-align: center; margin-top: 12px; font-size: 0.9em; }
+        .modal .error { color: #dc3545; font-size: 0.85em; margin-bottom: 10px; display: none; }
         /* Language Switcher Styles */
         .language-switcher { position: absolute; top: 10px; right: 10px; z-index: 1000; }
+        .auth-buttons { display: flex; gap: 8px; margin-left: 10px; align-items: center; }
+        .auth-btn { background: #dc3545; color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-size: 0.8em; font-weight: bold; }
+        .auth-btn:hover { background: #c82333; }
+        .auth-btn.secondary { background: transparent; border: 1px solid white; }
+        .auth-btn.secondary:hover { background: rgba(255,255,255,0.15); }
+        .user-info { color: white; font-size: 0.85em; margin-right: 8px; }
         .language-switcher select { padding: 5px; font-size: 0.9em; border-radius: 5px; border: 1px solid #ccc; background: white; color: #333; cursor: pointer; transition: border-color 0.3s ease; }
         .language-switcher select:hover { border-color: #0A66C2; }
         .language-switcher select:focus { outline: none; border-color: #0A66C2; }
@@ -94,7 +111,7 @@
             .hamburger { display: block; }
             .nav-links { display: none; flex-direction: column; background: #004182; position: absolute; top: 100%; left: 0; width: 100%; padding: 10px 0; z-index: 1000; }
             .nav-links.active { display: flex; }
-            nav a { margin: 10px 0; font-size: 1em; display: block; padding: 5px 0; }
+            nav a { margin: 10px 0; font-size: 1em; display: block; padding: 5px 0; }\n            .auth-buttons { margin: 10px 0; justify-content: center; width: 100%; }
             .blog-post { padding: 12px; margin: 8px 0; }
             .blog-post h2 { font-size: 1.3em; }
             .blog-post h3 { font-size: 1.1em; }
@@ -148,9 +165,13 @@
         </div>
     </header>
 
+    
     <nav>
         <button class="hamburger" aria-label="Toggle navigation">☰</button>
+        
+        
         <div class="nav-links">
+            
             <a href="index.html" data-lang="en">Home</a>
             <a href="index.html?lang=fr" data-lang="fr">Accueil</a>
             <a href="index.html?lang=sw" data-lang="sw">Nyumbani</a>
@@ -184,8 +205,12 @@
             <a href="testimonials.html" data-lang="en">Testimonials</a>
             <a href="testimonials.html?lang=fr" data-lang="fr">Témoignages</a>
             <a href="testimonials.html?lang=sw" data-lang="sw">Ushuhuda</a>
+            <div class="auth-buttons" id="auth-area"></div>
         </div>
+     
     </nav>
+
+
 
     <div class="container">
         <div class="blog-post" id="post-52">
@@ -413,6 +438,135 @@ Leo, nilipokuwa nikitekeleza majukumu yangu, nilikumbushwa kwamba ubora unatokan
             }
         }
     })();
+    </script>
+
+    <!-- Sign In Modal -->
+    <div class="modal-overlay" id="signin-modal">
+        <div class="modal">
+            <button class="close-btn" onclick="closeModal('signin')">&times;</button>
+            <h3>Sign In</h3>
+            <div class="error" id="signin-error"></div>
+            <form onsubmit="handleSignIn(event)">
+                <input type="email" id="signin-email" placeholder="Email" required autocomplete="email">
+                <input type="password" id="signin-password" placeholder="Password" required autocomplete="current-password">
+                <button type="submit">Sign In</button>
+            </form>
+            <div class="switch-link">
+                Don't have an account? <a href="#" onclick="closeModal('signin'); openModal('signup'); return false;">Sign Up Free</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sign Up Modal -->
+    <div class="modal-overlay" id="signup-modal">
+        <div class="modal">
+            <button class="close-btn" onclick="closeModal('signup')">&times;</button>
+            <h3>Create Free Account</h3>
+            <div class="error" id="signup-error"></div>
+            <form onsubmit="handleSignUp(event)">
+                <input type="text" id="signup-name" placeholder="Full Name" required autocomplete="name">
+                <input type="email" id="signup-email" placeholder="Email" required autocomplete="email">
+                <input type="password" id="signup-password" placeholder="Password (min 6 characters)" minlength="6" required autocomplete="new-password">
+                <button type="submit">Sign Up Free</button>
+            </form>
+            <div class="switch-link">
+                Already have an account? <a href="#" onclick="closeModal('signup'); openModal('signin'); return false;">Sign In</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyCXV_94FtT2Yn1u75Zz8e_-L_U4jcZsUgA",
+        authDomain: "darwinchapuswike-blog.firebaseapp.com",
+        projectId: "darwinchapuswike-blog",
+        storageBucket: "darwinchapuswike-blog.firebasestorage.app",
+        messagingSenderId: "646461154511",
+        appId: "1:646461154511:web:3ddc13ed4fef37aa2703ba",
+        measurementId: "G-DVC6VS7X4D"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    function openModal(type) {
+        document.getElementById(type + '-modal').classList.add('active');
+        const error = document.getElementById(type + '-error');
+        if (error) { error.style.display = 'none'; error.textContent = ''; }
+    }
+
+    function closeModal(type) {
+        document.getElementById(type + '-modal').classList.remove('active');
+    }
+
+    function escapeHtml(value) {
+        const element = document.createElement('div');
+        element.textContent = value || '';
+        return element.innerHTML;
+    }
+
+    function updateAuthUI(user) {
+        const authArea = document.getElementById('auth-area');
+        if (!authArea) return;
+
+        if (user) {
+            const displayName = user.displayName || (user.email ? user.email.split('@')[0] : 'User');
+            authArea.innerHTML = `<span class="user-info">Hi, ${escapeHtml(displayName.split(' ')[0])}</span>
+                <button class="auth-btn secondary" onclick="handleSignOut()">Sign Out</button>`;
+        } else {
+            authArea.innerHTML = `<button class="auth-btn" onclick="openModal('signin')">Sign In</button>
+                <button class="auth-btn secondary" onclick="openModal('signup')">Sign Up Free</button>`;
+        }
+    }
+
+    async function handleSignUp(event) {
+        event.preventDefault();
+        const name = document.getElementById('signup-name').value.trim();
+        const email = document.getElementById('signup-email').value.trim();
+        const password = document.getElementById('signup-password').value;
+        const error = document.getElementById('signup-error');
+        error.style.display = 'none';
+
+        try {
+            const credential = await auth.createUserWithEmailAndPassword(email, password);
+            await credential.user.updateProfile({ displayName: name });
+            closeModal('signup');
+        } catch (err) {
+            error.textContent = (err.message || 'Sign up failed').replace('Firebase: ', '').replace(/\\(auth\\/[^)]+\\)\\.?/, '').trim();
+            error.style.display = 'block';
+        }
+    }
+
+    async function handleSignIn(event) {
+        event.preventDefault();
+        const email = document.getElementById('signin-email').value.trim();
+        const password = document.getElementById('signin-password').value;
+        const error = document.getElementById('signin-error');
+        error.style.display = 'none';
+
+        try {
+            await auth.signInWithEmailAndPassword(email, password);
+            closeModal('signin');
+        } catch (err) {
+            error.textContent = (err.message || 'Sign in failed').replace('Firebase: ', '').replace(/\\(auth\\/[^)]+\\)\\.?/, '').trim();
+            error.style.display = 'block';
+        }
+    }
+
+    async function handleSignOut() {
+        try { await auth.signOut(); } catch (err) { console.error(err); }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        auth.onAuthStateChanged(updateAuthUI);
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', event => {
+                if (event.target === overlay) overlay.classList.remove('active');
+            });
+        });
+    });
     </script>
 </body>
 </html>
